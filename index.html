@@ -2,9 +2,8 @@
 <html lang="ca">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="CheckList" />
   <meta name="theme-color" content="#F6F6F5" />
   <title>CheckList — Adrià</title>
@@ -20,8 +19,8 @@
     :root {
       --bg-canvas: #F6F6F5;
       --glow-color: #2E85FA;
-      --glow-size: 320px;
-      --glow-opacity: 0.24;
+      --glow-size: 460px;
+      --glow-opacity: 0.22;
       --glow-duration: 5.5s;
     }
 
@@ -42,14 +41,14 @@
     /* Llum ambiental superior esquerra */
     #ambient-glow {
       position: fixed;
-      top: -110px;
-      left: -90px;
+      top: -140px;
+      left: -120px;
       width: var(--glow-size);
       height: var(--glow-size);
       border-radius: 9999px;
       background: var(--glow-color);
       opacity: var(--glow-opacity);
-      filter: blur(72px);
+      filter: blur(85px);
       pointer-events: none;
       z-index: 0;
       transition: background-color var(--glow-duration) ease-in-out,
@@ -60,19 +59,19 @@
 
     /* Estil Liquid Glass */
     .liquid-glass {
-      background: rgba(255, 255, 255, 0.68);
+      background: rgba(255, 255, 255, 0.72);
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.88);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.05);
     }
 
     .liquid-glass-pill {
-      background: rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.76);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
     }
 
     .no-scrollbar::-webkit-scrollbar {
@@ -83,47 +82,39 @@
       scrollbar-width: none;
     }
 
-    @keyframes slideUp {
-      from { transform: translateY(20px); opacity: 0; }
-      to { transform: translateY(0); opacity: 1; }
+    @keyframes fadeScale {
+      from { transform: scale(0.97); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
     }
-    .animate-sheet {
-      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    .animate-modal {
+      animation: fadeScale 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
   </style>
 </head>
 <body class="antialiased selection:bg-blue-500 selection:text-white">
   <div id="ambient-glow"></div>
 
-  <!-- Contenidor Principal -->
-  <div id="app" class="relative z-10 max-w-[640px] mx-auto px-5 sm:px-8 pt-6 pb-36"></div>
+  <!-- Contenidor Panoràmic d'Escriptori -->
+  <div id="app" class="relative z-10 w-full max-w-[1680px] mx-auto px-5 lg:px-8 py-5 min-h-screen flex flex-col"></div>
 
-  <!-- Barra Flotant Inferior (Temporitzador + Navegació Liquid Glass) -->
-  <div id="bottom-dock" class="fixed bottom-4 left-0 right-0 z-40 px-5 pointer-events-none">
-    <div class="max-w-[600px] mx-auto flex flex-col gap-3 items-center">
-      <div id="active-timer-container" class="w-full pointer-events-auto hidden"></div>
-      <div id="nav-bar-container" class="w-full flex items-center justify-center gap-3 pointer-events-auto"></div>
-    </div>
-  </div>
-
-  <!-- Contenidor de Modals / Sheets -->
+  <!-- Contenidor de Modals -->
   <div id="modal-root" class="fixed inset-0 z-50 hidden"></div>
 
   <script>
     // =========================================================================
-    // 1. CONFIGURACIÓ SUPABASE (Connectat al teu projecte real)
+    // 1. CONFIGURACIÓ SUPABASE
     // =========================================================================
     const SUPABASE_URL = "https://ujgwtadbpkppuderlttc.supabase.co";
     const SUPABASE_KEY = "sb_publishable_vEq8T9A2h7ocKwfELWVPhg_xW3sNoBU";
     const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
     // =========================================================================
-    // 2. CONSTANTS I CONFIGURACIÓ D'ESTAT
+    // 2. CONSTANTS I ESTAT
     // =========================================================================
     const SECTIONS = [
-      { id: "Morning", label: "Morning", icon: "sunrise" },
-      { id: "Afternoon", label: "Afternoon", icon: "sun" },
-      { id: "Evening", label: "Evening", icon: "moon" }
+      { id: "Morning", label: "Morning", icon: "sunrise", accent: "text-amber-500" },
+      { id: "Afternoon", label: "Afternoon", icon: "sun", accent: "text-orange-500" },
+      { id: "Evening", label: "Evening", icon: "moon", accent: "text-indigo-500" }
     ];
 
     const DURATIONS = [10, 15, 20, 30, 45, 60, 120, 180, 300];
@@ -164,7 +155,6 @@
       { title: "Casa i Vida Diària", items: ["🏠","🧹","🛒","🎒","👕","🚿","🎸","🎮","🎬","✈️","🎉","❤️"] }
     ];
 
-    // Estat global
     const state = {
       tasks: [],
       days: [],
@@ -172,14 +162,12 @@
       selectedCategoryFilter: "Totes",
       selectedTab: "tasks", // tasks | calendar | projects | settings
       isEditModeActive: false,
-      isGeneralSectionExpanded: false,
+      isGeneralSectionExpanded: true,
       isSyncing: true,
       syncError: null,
 
-      // Categories locals
       categories: JSON.parse(localStorage.getItem("customCategories_v1") || "null") || DEFAULT_CATEGORIES,
 
-      // Ajustos visuals (sincronitzats amb localStorage)
       settings: {
         isProjectsEnabled: JSON.parse(localStorage.getItem("isProjectsModeEnabled") ?? "true"),
         isCalendarEnabled: JSON.parse(localStorage.getItem("isCalendarTabEnabled") ?? "false"),
@@ -188,11 +176,10 @@
         dailySummaryColorId: localStorage.getItem("dailySummaryColorId") || "indigo",
         ambientDynamicEnabled: JSON.parse(localStorage.getItem("ambientDynamicEnabled") ?? "true"),
         ambientStaticColorId: localStorage.getItem("ambientStaticColorId") || "blue",
-        ambientGlowSize: Number(localStorage.getItem("ambientGlowSize") || 320),
-        ambientGlowIntensity: Number(localStorage.getItem("ambientGlowIntensity") || 0.24)
+        ambientGlowSize: Number(localStorage.getItem("ambientGlowSize") || 460),
+        ambientGlowIntensity: Number(localStorage.getItem("ambientGlowIntensity") || 0.22)
       },
 
-      // Temporitzador
       timer: {
         task: null,
         endTime: null,
@@ -213,12 +200,12 @@
     }
 
     // =========================================================================
-    // 3. GENERACIÓ DE LA SETMANA ACTUAL (Dilluns a Diumenge, com a Swift)
+    // 3. SETMANA ACTUAL (Dilluns a Diumenge)
     // =========================================================================
     function generateCurrentWeek() {
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-      const dayOfWeek = today.getDay(); // 0 = dg, 1 = dl ...
+      const dayOfWeek = today.getDay();
       const diffToMonday = dayOfWeek === 0 ? -6 : 1 - dayOfWeek;
 
       const monday = new Date(today);
@@ -253,7 +240,7 @@
     }
 
     // =========================================================================
-    // 4. CONNEXIÓ I TEMPS REAL AMB SUPABASE
+    // 4. SUPABASE REALTIME & CRUD
     // =========================================================================
     async function fetchTasksFromCloud() {
       try {
@@ -269,7 +256,7 @@
         state.syncError = null;
         render();
       } catch (err) {
-        console.error("Error carregant Supabase:", err);
+        console.error("Error Supabase:", err);
         state.isSyncing = false;
         state.syncError = err.message;
         render();
@@ -278,7 +265,7 @@
 
     function subscribeRealtime() {
       supabaseClient
-        .channel("public:tasques-web")
+        .channel("public:tasques-desktop")
         .on("postgres_changes", { event: "*", schema: "public", table: "tasques" }, () => {
           fetchTasksFromCloud();
         })
@@ -385,7 +372,7 @@
     }
 
     // =========================================================================
-    // 5. HELPERS I FILTRES
+    // 5. HELPERS
     // =========================================================================
     function formatDurationLabel(mins) {
       if (mins >= 60) {
@@ -440,7 +427,6 @@
       state.timer.remainingSeconds = total;
       state.timer.endTime = Date.now() + total * 1000;
       state.timer.isRunning = true;
-      renderDock();
       render();
     }
 
@@ -453,12 +439,11 @@
         state.timer.endTime = Date.now() + state.timer.remainingSeconds * 1000;
         state.timer.isRunning = true;
       }
-      renderDock();
+      render();
     }
 
     function stopTimer() {
       state.timer = { task: null, endTime: null, remainingSeconds: 0, isRunning: false };
-      renderDock();
       render();
     }
 
@@ -471,12 +456,17 @@
         if (finishedId) toggleTaskCompletion(finishedId);
       } else {
         state.timer.remainingSeconds = rem;
-        renderDock();
+        const timerDisplay = document.getElementById("sidebar-timer-clock");
+        if (timerDisplay) {
+          const mins = String(Math.floor(rem / 60)).padStart(2, "0");
+          const secs = String(rem % 60).padStart(2, "0");
+          timerDisplay.textContent = `${mins}:${secs}`;
+        }
       }
     }, 1000);
 
     // =========================================================================
-    // 7. LLUM AMBIENTAL DINÀMICA
+    // 7. LLUM AMBIENTAL
     // =========================================================================
     let glowIdx = 0;
     function applyAmbientGlow() {
@@ -501,7 +491,7 @@
     }, 6200);
 
     // =========================================================================
-    // 8. RENDERITZAT D'INTERFÍCIE (Liquid Glass)
+    // 8. RENDERITZAT PANORÀMIC D'ESCRIPTORI
     // =========================================================================
     function escapeHtml(str) {
       return String(str || "")
@@ -513,165 +503,268 @@
 
     function render() {
       const app = document.getElementById("app");
-      if (state.selectedTab === "tasks") app.innerHTML = renderTasksTab();
-      else if (state.selectedTab === "projects") app.innerHTML = renderPlaceholderTab("projectes", "folder-plus", "Mode Projectes activat", "Aquí podràs organitzar tasques per projectes grans i objectius a llarg termini.");
-      else if (state.selectedTab === "calendar") app.innerHTML = renderPlaceholderTab("calendari", "calendar-clock", "Hores i Calendari", "Apartat preparat per visualitzar les tasques per hores i vista mensual.");
-      else if (state.selectedTab === "settings") app.innerHTML = renderSettingsTab();
-
-      renderDock();
+      app.innerHTML = `
+        ${renderTopNavigationBar()}
+        <div class="flex-1 mt-4">
+          ${state.selectedTab === "tasks" ? renderDesktopWorkspace() : ""}
+          ${state.selectedTab === "projects" ? renderPlaceholderTab("projectes", "folder-plus", "Mode Projectes activat", "Aquí podràs organitzar tasques per projectes grans i objectius a llarg termini.") : ""}
+          ${state.selectedTab === "calendar" ? renderPlaceholderTab("calendari", "calendar-clock", "Hores i Calendari", "Apartat preparat per visualitzar les tasques per hores i vista mensual.") : ""}
+          ${state.selectedTab === "settings" ? renderSettingsTab() : ""}
+        </div>
+      `;
       lucide.createIcons();
     }
 
-    function renderTasksTab() {
+    function renderTopNavigationBar() {
       const { dateStr, greeting } = getGreetingData();
-      const dayTasks = getCurrentDayTasks();
-      const pendingTasks = dayTasks.filter(t => !t.is_completed).length;
-      const reminders = getGeneralReminders();
-      const pendingReminders = reminders.filter(t => !t.is_completed).length;
-      const summaryTheme = SUMMARY_THEMES[state.settings.dailySummaryColorId] || SUMMARY_THEMES.indigo;
-
       const activeCatObj = state.categories.find(c => c.name === state.selectedCategoryFilter);
 
+      const tabs = [
+        { id: "tasks", label: "Tasques", icon: "check-circle-2", visible: true },
+        { id: "calendar", label: "Calendari", icon: "calendar-clock", visible: state.settings.isCalendarEnabled },
+        { id: "projects", label: "Projectes", icon: "folder", visible: state.settings.isProjectsEnabled },
+        { id: "settings", label: "Ajustos", icon: "settings", visible: true }
+      ].filter(t => t.visible);
+
       return `
-        <!-- HEADER -->
-        <header class="flex ${state.settings.useGreetingHeader ? "items-start" : "items-center"} justify-between gap-2 pb-4">
-          ${state.settings.useGreetingHeader ? `
-            <div>
-              <p class="text-[13px] font-medium text-[#8E8E93] mb-0.5">${dateStr}</p>
-              <h1 class="text-[32px] sm:text-[35px] font-medium leading-tight tracking-tight text-[#1C1C1E]">${greeting}</h1>
-              <p class="text-[32px] sm:text-[35px] font-medium leading-tight tracking-tight text-[#8A8A8E]">Adrià,</p>
-            </div>
-          ` : `
-            <h1 class="text-[36px] font-bold tracking-tight text-[#141414]">today</h1>
-          `}
+        <header class="flex flex-wrap items-center justify-between gap-4 pb-2">
+          <!-- Esquerra: Salutació / Títol -->
+          <div class="flex items-baseline gap-3">
+            ${state.settings.useGreetingHeader ? `
+              <h1 class="text-[28px] sm:text-[32px] font-semibold tracking-tight text-[#1C1C1E]">
+                ${greeting}, <span class="text-[#8A8A8E] font-medium">Adrià</span>
+              </h1>
+              <span class="hidden sm:inline-block text-[13.5px] font-medium text-[#8E8E93]">· ${dateStr}</span>
+            ` : `
+              <h1 class="text-[32px] font-bold tracking-tight text-[#141414]">today</h1>
+            `}
+          </div>
 
-          <div class="flex items-center gap-2 pt-1">
-            <!-- Selector de Filtre -->
-            <div class="relative">
-              <select onchange="state.selectedCategoryFilter = this.value; render();"
-                class="appearance-none liquid-glass-pill h-10 ${state.selectedCategoryFilter === "Totes" ? "w-10 px-0 text-transparent" : "pl-3.5 pr-7 text-[12.5px] font-bold text-[#262626]"} rounded-full cursor-pointer focus:outline-none">
-                <option value="Totes" ${state.selectedCategoryFilter === "Totes" ? "selected" : ""}>Totes les tasques</option>
-                <option value="Cap" ${state.selectedCategoryFilter === "Cap" ? "selected" : ""}>Sense etiqueta (Cap)</option>
-                ${state.categories.map(c => `<option value="${escapeHtml(c.name)}" ${state.selectedCategoryFilter === c.name ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}
-              </select>
-              <div class="pointer-events-none absolute inset-0 flex items-center ${state.selectedCategoryFilter === "Totes" ? "justify-center" : "justify-end pr-2.5"}">
-                ${activeCatObj
-                  ? `<span class="w-2.5 h-2.5 rounded-full" style="background:${activeCatObj.hexColor}"></span>`
-                  : `<i data-lucide="list-filter" class="w-4 h-4 text-[#262626]"></i>`}
+          <!-- Dreta: Navegació Liquid Glass + Controls -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <!-- Pestanyes -->
+            <nav class="liquid-glass-pill h-11 px-1.5 rounded-full flex items-center gap-1">
+              ${tabs.map(tab => {
+                const active = state.selectedTab === tab.id;
+                return `
+                  <button onclick="state.selectedTab = '${tab.id}'; render();"
+                    class="h-8 rounded-full flex items-center gap-2 px-3.5 text-[13.5px] transition-all
+                    ${active ? "bg-white text-[#14141A] shadow-sm font-bold" : "text-[#6B6B75] hover:text-black font-medium"}">
+                    <i data-lucide="${tab.icon}" class="w-4 h-4"></i>
+                    <span>${tab.label}</span>
+                  </button>
+                `;
+              }).join("")}
+            </nav>
+
+            ${state.selectedTab === "tasks" ? `
+              <!-- Filtre per Categoria -->
+              <div class="relative">
+                <select onchange="state.selectedCategoryFilter = this.value; render();"
+                  class="appearance-none liquid-glass-pill h-11 pl-3.5 pr-8 rounded-full text-[13px] font-bold text-[#262626] cursor-pointer focus:outline-none">
+                  <option value="Totes" ${state.selectedCategoryFilter === "Totes" ? "selected" : ""}>Totes</option>
+                  <option value="Cap" ${state.selectedCategoryFilter === "Cap" ? "selected" : ""}>Cap etiqueta</option>
+                  ${state.categories.map(c => `<option value="${escapeHtml(c.name)}" ${state.selectedCategoryFilter === c.name ? "selected" : ""}>${escapeHtml(c.name)}</option>`).join("")}
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-3 flex items-center">
+                  ${activeCatObj
+                    ? `<span class="w-2.5 h-2.5 rounded-full" style="background:${activeCatObj.hexColor}"></span>`
+                    : `<i data-lucide="list-filter" class="w-3.5 h-3.5 text-[#262626]"></i>`}
+                </div>
               </div>
-            </div>
 
-            <!-- Botó Mode Edició -->
-            <button onclick="state.isEditModeActive = !state.isEditModeActive; render();"
-              class="w-10 h-10 rounded-full flex items-center justify-center transition-all ${state.isEditModeActive ? "bg-orange-500 text-white shadow-md" : "liquid-glass-pill text-[#262626]"}">
-              <i data-lucide="${state.isEditModeActive ? "check" : "pencil"}" class="w-4 h-4"></i>
-            </button>
+              <!-- Botó Mode Edició -->
+              <button onclick="state.isEditModeActive = !state.isEditModeActive; render();"
+                title="Mode edició"
+                class="h-11 px-3.5 rounded-full flex items-center gap-1.5 text-[13px] font-bold transition-all
+                ${state.isEditModeActive ? "bg-orange-500 text-white shadow-md" : "liquid-glass-pill text-[#262626] hover:bg-white"}">
+                <i data-lucide="${state.isEditModeActive ? "check" : "pencil"}" class="w-4 h-4"></i>
+                <span class="hidden md:inline">${state.isEditModeActive ? "Fet" : "Editar"}</span>
+              </button>
+
+              <!-- Botó Nova Tasca -->
+              <button onclick="openTaskModal(null, 'Morning', false)"
+                class="h-11 px-4 rounded-full bg-[#14141A] text-white flex items-center gap-2 text-[13.5px] font-bold shadow-md hover:bg-black transition-all active:scale-95">
+                <i data-lucide="plus" class="w-4 h-4 stroke-[2.5]"></i>
+                <span>Nova tasca</span>
+              </button>
+            ` : ""}
           </div>
         </header>
+      `;
+    }
 
-        <!-- SELECTOR SETMANAL -->
-        <div class="grid grid-cols-7 gap-1 pb-3">
-          ${state.days.map(day => {
-            const isSelected = day.id === state.selectedDateId;
-            return `
-              <button onclick="state.selectedDateId = '${day.id}'; render();"
-                class="flex flex-col items-center gap-1.5 py-1.5 rounded-2xl transition-all">
-                <span class="text-[12.5px] ${isSelected ? "font-bold text-black" : "font-semibold text-[#808085]"}">${day.name}</span>
-                <span class="w-9 h-9 rounded-full flex items-center justify-center text-[15px] font-bold transition-all
-                  ${isSelected ? "bg-[#1F1F24] text-white shadow-sm" : (day.isToday ? "bg-blue-500/15 text-blue-600" : "text-[#404047]")}">
-                  ${day.number}
-                </span>
-                <span class="w-1.5 h-1.5 rounded-full ${day.isToday ? "bg-blue-500" : "bg-transparent"}"></span>
-              </button>
-            `;
-          }).join("")}
-        </div>
+    function renderDesktopWorkspace() {
+      const dayTasks = getCurrentDayTasks();
+      const pendingTasks = dayTasks.filter(t => !t.is_completed).length;
+      const doneTasks = dayTasks.filter(t => t.is_completed).length;
+      const totalHours = (dayTasks.reduce((acc, t) => acc + (t.duration_minutes || 0), 0) / 60).toFixed(1);
+      const reminders = getGeneralReminders();
+      const pendingReminders = reminders.filter(t => !t.is_completed).length;
+      const selectedDay = state.days.find(d => d.id === state.selectedDateId) || state.days[0];
+      const theme = SUMMARY_THEMES[state.settings.dailySummaryColorId] || SUMMARY_THEMES.indigo;
 
-        <!-- RESUM GENERAL BANNER -->
-        ${state.settings.isDailySummaryEnabled ? `
-          <button onclick="openBriefingModal()"
-            style="background-color: ${summaryTheme.hex}1C; border-color: ${summaryTheme.hex}3D;"
-            class="w-full mb-4 px-3.5 py-2.5 rounded-2xl border flex items-center gap-3 text-left transition-transform active:scale-[0.99]">
-            <div style="background-color: ${summaryTheme.hex}26; color: ${summaryTheme.hex};"
-              class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0">
-              <i data-lucide="sparkles" class="w-4 h-4"></i>
-            </div>
-            <div class="flex-1 min-w-0">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[14px] font-bold text-[#1F2133]">Resum general</span>
-                <span style="background-color: ${summaryTheme.hex}26; color: ${summaryTheme.hex};"
-                  class="text-[8.5px] font-extrabold px-1.5 py-0.5 rounded-full tracking-wider">ACTUALITZAT</span>
+      const dayNum = String(selectedDay.number).padStart(2, "0");
+      const monthYear = selectedDay.date.toLocaleDateString("en-US", { month: "short", year: "2-digit" }).replace(" ", "'");
+      const weekday = selectedDay.date.toLocaleDateString("en-US", { weekday: "long" });
+
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-[350px_1fr] xl:grid-cols-[370px_1fr] gap-6 items-start">
+
+          <!-- COLUMNA ESQUERRA: Calendari Setmanal + Briefing Fosc + Recordatoris Generals -->
+          <aside class="space-y-4">
+
+            <!-- Selector Setmanal -->
+            <div class="liquid-glass rounded-3xl p-3.5">
+              <div class="flex items-center justify-between px-1 pb-2.5">
+                <span class="text-[11.5px] font-bold uppercase tracking-wider text-gray-500">Setmana actual</span>
+                <span class="text-[11.5px] font-bold text-blue-600">${weekday}</span>
               </div>
-              <p class="text-[11.5px] font-medium text-[#595E73]">
-                ${pendingTasks} ${pendingTasks === 1 ? "tasca" : "tasques"} · ${pendingReminders} ${pendingReminders === 1 ? "recordatori" : "recordatoris"}
-              </p>
+              <div class="grid grid-cols-7 gap-1">
+                ${state.days.map(day => {
+                  const isSelected = day.id === state.selectedDateId;
+                  return `
+                    <button onclick="state.selectedDateId = '${day.id}'; render();"
+                      class="flex flex-col items-center gap-1 py-1.5 rounded-2xl transition-all hover:bg-black/5">
+                      <span class="text-[11.5px] ${isSelected ? "font-bold text-black" : "font-semibold text-[#808085]"}">${day.name}</span>
+                      <span class="w-8 h-8 rounded-full flex items-center justify-center text-[13.5px] font-bold transition-all
+                        ${isSelected ? "bg-[#1F1F24] text-white shadow-sm" : (day.isToday ? "bg-blue-500/15 text-blue-600" : "text-[#404047]")}">
+                        ${day.number}
+                      </span>
+                      <span class="w-1.5 h-1.5 rounded-full ${day.isToday ? "bg-blue-500" : "bg-transparent"}"></span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
             </div>
-            <i data-lucide="chevron-up-circle" style="color: ${summaryTheme.hex};" class="w-5 h-5 opacity-80"></i>
-          </button>
-        ` : ""}
 
-        <!-- AVÍS MODE EDICIÓ -->
-        ${state.isEditModeActive ? `
-          <p class="text-[12.5px] font-semibold text-orange-500 px-1 pb-2.5">
-            Mode edició: reordena amb les fletxes, edita amb el llapis o esborra
-          </p>
-        ` : ""}
-
-        <!-- RECORDATORIS GENERALS -->
-        <section class="mb-2">
-          <button onclick="state.isGeneralSectionExpanded = !state.isGeneralSectionExpanded; render();"
-            class="w-full flex items-center gap-2 px-1 py-1.5 text-left">
-            <i data-lucide="pin" class="w-3.5 h-3.5 text-orange-500"></i>
-            <span class="text-[12.5px] font-bold tracking-wide text-[#595961]">RECORDATORIS GENERALS</span>
-            <span class="text-[11.5px] font-bold text-gray-500 bg-black/5 px-2 py-0.5 rounded-full">${reminders.length}</span>
-            <span class="flex-1"></span>
-            <i data-lucide="${state.isGeneralSectionExpanded ? "chevron-up" : "chevron-down"}" class="w-4 h-4 text-gray-400"></i>
-          </button>
-
-          ${state.isGeneralSectionExpanded ? `
-            <div class="mt-2 space-y-2">
-              ${reminders.length === 0
-                ? `<p class="text-[13px] text-gray-400 px-3 py-1.5">Cap recordatori general pendent.</p>`
-                : reminders.map((t, idx) => renderTaskCard(t, idx, reminders, true)).join("")}
-            </div>
-          ` : ""}
-        </section>
-
-        <hr class="border-black/10 my-3" />
-
-        <!-- LLISTA DE TASQUES PER FRANJA HORÀRIA -->
-        <div class="space-y-5">
-          ${state.isSyncing ? `
-            <div class="text-center py-12 text-gray-400 text-sm font-medium">Connectant amb Supabase...</div>
-          ` : state.syncError ? `
-            <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm">
-              Error de connexió: ${escapeHtml(state.syncError)}
-            </div>
-          ` : `
-            ${SECTIONS.map(sec => {
-              const list = getTasksForSection(sec.id);
-              if (list.length === 0) return "";
-              return `
-                <section class="space-y-2">
-                  <div class="flex items-center gap-1.5 px-1">
-                    <i data-lucide="${sec.icon}" class="w-3.5 h-3.5 text-[#73737A]"></i>
-                    <h2 class="text-[13.5px] font-bold text-[#73737A]">${sec.label}</h2>
+            <!-- Live Briefing Integrat (Directe a la columna esquerra) -->
+            ${state.settings.isDailySummaryEnabled ? `
+              <div class="bg-[#141417] text-white rounded-3xl p-5 space-y-3.5 shadow-lg">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full" style="background:${theme.hex}"></span>
+                    <span class="text-[10px] font-bold tracking-widest text-white/55">LIVE BRIEFING</span>
                   </div>
-                  <div class="space-y-2">
-                    ${list.map((t, idx) => renderTaskCard(t, idx, list, false)).join("")}
-                  </div>
-                </section>
-              `;
-            }).join("")}
+                  <span class="text-[12px] font-medium text-white/50">${monthYear}</span>
+                </div>
 
-            ${dayTasks.length === 0 ? `
-              <div class="text-center py-10 space-y-1.5">
-                <i data-lucide="calendar-check" class="w-10 h-10 text-gray-300 mx-auto mb-2"></i>
-                <p class="text-[15.5px] font-semibold text-gray-500">Cap tasca programada per a aquest dia</p>
-                <p class="text-[13.5px] text-gray-400">Prem el botó + per afegir tasques.</p>
+                <div class="flex items-center gap-3">
+                  <span class="text-[36px] font-bold tracking-tight leading-none">${dayNum}</span>
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#F24236]"></span>
+                  <p class="text-[14.5px] font-medium leading-snug text-white/60 pl-1">
+                    Tens <span class="text-white font-bold">${pendingTasks} ${pendingTasks === 1 ? "tasca" : "tasques"}</span>
+                    ${pendingReminders > 0 ? ` i <span class="text-white font-bold">${pendingReminders} ${pendingReminders === 1 ? "recordatori" : "recordatoris"}</span>` : ""}
+                    avui.
+                  </p>
+                </div>
+
+                <div class="flex items-center justify-between pt-2 border-t border-white/10 text-[12px] font-semibold">
+                  <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-blue-400"></i> ${doneTasks}/${dayTasks.length} fetes</span>
+                  <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-purple-400"></i> ${totalHours} h</span>
+                  <span class="flex items-center gap-1.5"><i data-lucide="pin" class="w-3.5 h-3.5 text-green-400"></i> ${pendingReminders} gral</span>
+                </div>
               </div>
             ` : ""}
-          `}
+
+            <!-- Temporitzador Actiu (si n'hi ha un en marxa) -->
+            ${state.timer.task ? (() => {
+              const mins = String(Math.floor(state.timer.remainingSeconds / 60)).padStart(2, "0");
+              const secs = String(state.timer.remainingSeconds % 60).padStart(2, "0");
+              return `
+                <div class="bg-[#242429] text-white rounded-3xl p-4 flex items-center gap-3 border border-orange-500/50 shadow-xl">
+                  <i data-lucide="timer" class="w-5 h-5 text-orange-400 shrink-0"></i>
+                  <div class="flex-1 min-w-0">
+                    <p class="text-[13px] font-semibold truncate">${escapeHtml(state.timer.task.title)}</p>
+                    <p id="sidebar-timer-clock" class="text-[22px] font-bold font-mono text-orange-400 leading-tight">${mins}:${secs}</p>
+                  </div>
+                  <button onclick="togglePauseTimer()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center">
+                    <i data-lucide="${state.timer.isRunning ? "pause" : "play"}" class="w-4 h-4 fill-current"></i>
+                  </button>
+                  <button onclick="stopTimer()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/80">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              `;
+            })() : ""}
+
+            <!-- Recordatoris Generals -->
+            <div class="liquid-glass rounded-3xl p-4">
+              <div class="flex items-center justify-between mb-2.5">
+                <button onclick="state.isGeneralSectionExpanded = !state.isGeneralSectionExpanded; render();"
+                  class="flex items-center gap-2 text-left">
+                  <i data-lucide="pin" class="w-3.5 h-3.5 text-orange-500"></i>
+                  <span class="text-[12px] font-bold tracking-wide text-[#595961]">RECORDATORIS GENERALS</span>
+                  <span class="text-[11px] font-bold text-gray-500 bg-black/5 px-2 py-0.5 rounded-full">${reminders.length}</span>
+                </button>
+                <button onclick="openTaskModal(null, 'Morning', true)"
+                  title="Afegir recordatori general"
+                  class="w-7 h-7 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center text-gray-700">
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+
+              ${state.isGeneralSectionExpanded ? `
+                <div class="space-y-2 max-h-[340px] overflow-y-auto pr-0.5">
+                  ${reminders.length === 0
+                    ? `<p class="text-[12.5px] text-gray-400 py-2">Cap recordatori general pendent.</p>`
+                    : reminders.map((t, idx) => renderTaskCard(t, idx, reminders, true)).join("")}
+                </div>
+              ` : ""}
+            </div>
+          </aside>
+
+          <!-- ZONA DRETA PANORÀMICA: 3 Columnes Paral·leles (Morning / Afternoon / Evening) -->
+          <main class="space-y-3">
+            ${state.isEditModeActive ? `
+              <div class="bg-orange-500/10 border border-orange-500/30 text-orange-700 px-4 py-2.5 rounded-2xl text-[13px] font-semibold flex items-center justify-between">
+                <span>Mode edició actiu: reordena tasques amb les fletxes, edita amb el llapis o esborra.</span>
+                <button onclick="state.isEditModeActive = false; render();" class="underline font-bold">Sortir</button>
+              </div>
+            ` : ""}
+
+            ${state.isSyncing ? `
+              <div class="liquid-glass rounded-3xl py-20 text-center text-gray-400 font-medium">Connectant amb Supabase...</div>
+            ` : state.syncError ? `
+              <div class="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm">
+                Error de connexió: ${escapeHtml(state.syncError)}
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+                ${SECTIONS.map(sec => {
+                  const list = getTasksForSection(sec.id);
+                  return `
+                    <section class="liquid-glass rounded-3xl p-4 min-h-[420px] flex flex-col">
+                      <!-- Capçalera de columna -->
+                      <div class="flex items-center justify-between pb-3 mb-3 border-b border-black/5">
+                        <div class="flex items-center gap-2">
+                          <i data-lucide="${sec.icon}" class="w-4 h-4 ${sec.accent}"></i>
+                          <h2 class="text-[15px] font-bold text-[#1C1C1E]">${sec.label}</h2>
+                          <span class="text-[11.5px] font-bold text-gray-500 bg-black/5 px-2 py-0.5 rounded-full">${list.length}</span>
+                        </div>
+                        <button onclick="openTaskModal(null, '${sec.id}', false)"
+                          title="Afegir tasca a ${sec.label}"
+                          class="w-7 h-7 rounded-full bg-white hover:bg-black hover:text-white text-gray-700 flex items-center justify-center shadow-xs transition-colors">
+                          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+
+                      <!-- Llista de tasques de la columna -->
+                      <div class="space-y-2.5 flex-1">
+                        ${list.length === 0 ? `
+                          <div class="h-48 flex flex-col items-center justify-center text-center px-3 opacity-55">
+                            <p class="text-[13px] font-medium text-gray-400">Sense tasques al ${sec.label.toLowerCase()}</p>
+                            <button onclick="openTaskModal(null, '${sec.id}', false)"
+                              class="mt-2 text-[12px] font-bold text-blue-600 hover:underline">+ Afegir-ne una</button>
+                          </div>
+                        ` : list.map((t, idx) => renderTaskCard(t, idx, list, false)).join("")}
+                      </div>
+                    </section>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </main>
         </div>
       `;
     }
@@ -684,54 +777,54 @@
 
       return `
         <div style="${borderStyle}"
-          class="bg-white rounded-[15px] px-3.5 py-2.5 flex items-center gap-2.5 shadow-[0_2px_8px_rgba(0,0,0,0.025)] transition-all">
+          class="bg-white rounded-[15px] px-3 py-2.5 flex items-center gap-2.5 shadow-[0_2px_6px_rgba(0,0,0,0.02)] hover:shadow-sm transition-all">
 
           ${state.isEditModeActive ? `
-            <button onclick="deleteTask('${task.id}')" class="text-red-500 p-0.5 hover:scale-110 transition-transform">
-              <i data-lucide="minus-circle" class="w-5 h-5"></i>
+            <button onclick="deleteTask('${task.id}')" class="text-red-500 p-0.5 hover:scale-110 transition-transform shrink-0">
+              <i data-lucide="minus-circle" class="w-4 h-4"></i>
             </button>
           ` : `
             <button onclick="toggleTaskCompletion('${task.id}')"
-              class="w-5 h-5 rounded-[6.5px] border-[1.7px] flex items-center justify-center shrink-0 transition-colors
-              ${task.is_completed ? "bg-[#262626] border-[#262626] text-white" : "border-[#B8B8BF] bg-transparent"}">
+              class="w-5 h-5 rounded-[6px] border-[1.7px] flex items-center justify-center shrink-0 transition-colors
+              ${task.is_completed ? "bg-[#262626] border-[#262626] text-white" : "border-[#B8B8BF] bg-transparent hover:border-black"}">
               ${task.is_completed ? `<i data-lucide="check" class="w-3 h-3 stroke-[3]"></i>` : ""}
             </button>
           `}
 
-          ${task.emoji ? `<span class="text-[18px] leading-none">${escapeHtml(task.emoji)}</span>`
+          ${task.emoji ? `<span class="text-[17px] leading-none shrink-0">${escapeHtml(task.emoji)}</span>`
             : (hasColor ? `<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${task.category_hex}"></span>` : "")}
 
           <div onclick="${state.isEditModeActive ? `openTaskModal('${task.id}')` : ""}"
             class="flex-1 min-w-0 ${state.isEditModeActive ? "cursor-pointer" : ""}">
-            <p class="text-[14.5px] font-semibold text-[#1A1A1F] leading-snug break-words
+            <p class="text-[13.5px] font-semibold text-[#1A1A1F] leading-snug break-words
               ${task.is_completed ? "line-through opacity-45" : ""}">
               ${escapeHtml(task.title)}
             </p>
             ${task.scheduled_time ? `
               <div class="flex items-center gap-1 text-blue-600 mt-0.5">
                 <i data-lucide="clock" class="w-2.5 h-2.5"></i>
-                <span class="text-[11px] font-bold">${escapeHtml(task.scheduled_time)}</span>
+                <span class="text-[10.5px] font-bold">${escapeHtml(task.scheduled_time)}</span>
               </div>
             ` : ""}
           </div>
 
           ${state.isEditModeActive ? `
-            <div class="flex items-center gap-1 shrink-0">
+            <div class="flex items-center gap-0.5 shrink-0">
               <button onclick="handleMove('${task.id}', -1, '${listType}')" ${index === 0 ? "disabled" : ""}
-                class="p-0.5 ${index === 0 ? "text-gray-200" : "text-gray-600"}">
-                <i data-lucide="arrow-up-circle" class="w-5 h-5"></i>
+                class="p-0.5 ${index === 0 ? "text-gray-200" : "text-gray-600 hover:text-black"}">
+                <i data-lucide="arrow-up-circle" class="w-4 h-4"></i>
               </button>
               <button onclick="handleMove('${task.id}', 1, '${listType}')" ${index === list.length - 1 ? "disabled" : ""}
-                class="p-0.5 ${index === list.length - 1 ? "text-gray-200" : "text-gray-600"}">
-                <i data-lucide="arrow-down-circle" class="w-5 h-5"></i>
+                class="p-0.5 ${index === list.length - 1 ? "text-gray-200" : "text-gray-600 hover:text-black"}">
+                <i data-lucide="arrow-down-circle" class="w-4 h-4"></i>
               </button>
-              <button onclick="openTaskModal('${task.id}')" class="p-0.5 text-blue-600">
-                <i data-lucide="pencil" class="w-4 h-4"></i>
+              <button onclick="openTaskModal('${task.id}')" class="p-0.5 text-blue-600 hover:scale-110">
+                <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
               </button>
             </div>
           ` : `
             <button onclick='startTimer(${JSON.stringify(task).replace(/'/g, "&#39;")})'
-              class="shrink-0 flex items-center gap-1 px-2.5 py-1 rounded-full text-[11.5px] font-bold transition-colors
+              class="shrink-0 flex items-center gap-1 px-2 py-1 rounded-full text-[11px] font-bold transition-colors
               ${isTimerActive ? "bg-orange-500/15 text-orange-600" : "bg-black/5 text-[#73737A] hover:bg-black/10"}
               ${task.is_completed ? "opacity-45" : ""}">
               <i data-lucide="${isTimerActive ? "timer" : "play"}" class="w-2.5 h-2.5 fill-current"></i>
@@ -749,12 +842,11 @@
 
     function renderPlaceholderTab(title, icon, heading, subtitle) {
       return `
-        <div class="space-y-5">
-          <h1 class="text-[36px] font-bold tracking-tight text-[#141414]">${title}</h1>
-          <div class="liquid-glass rounded-3xl py-14 px-6 text-center space-y-3">
+        <div class="max-w-2xl mx-auto mt-8">
+          <div class="liquid-glass rounded-3xl py-16 px-8 text-center space-y-3">
             <i data-lucide="${icon}" class="w-12 h-12 text-gray-400 mx-auto"></i>
-            <h2 class="text-[19px] font-bold text-[#1F1F1F]">${heading}</h2>
-            <p class="text-[14.5px] text-gray-500 max-w-sm mx-auto">${subtitle}</p>
+            <h2 class="text-[21px] font-bold text-[#1F1F1F]">${heading}</h2>
+            <p class="text-[15px] text-gray-500 max-w-md mx-auto">${subtitle}</p>
           </div>
         </div>
       `;
@@ -762,20 +854,18 @@
 
     function renderSettingsTab() {
       return `
-        <div class="space-y-6">
-          <h1 class="text-[36px] font-bold tracking-tight text-[#141414]">ajustos</h1>
-
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-start mt-2">
           <!-- Tipus de Tasques -->
           <section class="space-y-2">
             <h2 class="text-[12.5px] font-bold text-gray-500 px-1">TIPUS DE TASQUES</h2>
-            <div class="liquid-glass rounded-2xl p-4 space-y-3">
+            <div class="liquid-glass rounded-3xl p-5 space-y-3">
               ${state.categories.map(cat => `
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2.5">
                     <span class="w-3.5 h-3.5 rounded-full" style="background:${cat.hexColor}"></span>
-                    <span class="text-[15.5px] font-semibold">${escapeHtml(cat.name)}</span>
+                    <span class="text-[15px] font-semibold">${escapeHtml(cat.name)}</span>
                   </div>
-                  <button onclick="deleteCategory('${cat.id}')" class="w-8 h-8 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center">
+                  <button onclick="deleteCategory('${cat.id}')" class="w-8 h-8 rounded-full bg-red-500/10 text-red-500 flex items-center justify-center hover:bg-red-500/20">
                     <i data-lucide="trash-2" class="w-4 h-4"></i>
                   </button>
                 </div>
@@ -786,7 +876,7 @@
                 <input id="new-cat-name" type="text" placeholder="Nou tipus (ex: Gimnàs...)"
                   class="flex-1 bg-white rounded-xl px-3 py-2 text-sm font-medium focus:outline-none" />
                 <input id="new-cat-color" type="color" value="#FF9500" class="w-10 h-10 rounded-xl bg-white p-1 cursor-pointer" />
-                <button onclick="createCategory()" class="bg-blue-600 text-white text-sm font-bold px-4 rounded-xl">Afegir</button>
+                <button onclick="createCategory()" class="bg-blue-600 text-white text-sm font-bold px-4 rounded-xl hover:bg-blue-700">Afegir</button>
               </div>
             </div>
           </section>
@@ -794,11 +884,11 @@
           <!-- Aparença i Resum -->
           <section class="space-y-2">
             <h2 class="text-[12.5px] font-bold text-gray-500 px-1">PERSONALITZACIÓ VISUAL</h2>
-            <div class="liquid-glass rounded-2xl p-4 space-y-4">
+            <div class="liquid-glass rounded-3xl p-5 space-y-4">
               <label class="flex items-center justify-between cursor-pointer">
                 <div>
-                  <p class="text-[15.5px] font-bold">Capçalera amb salutació</p>
-                  <p class="text-[12.5px] text-gray-500">Good morning Adrià / Today</p>
+                  <p class="text-[15px] font-bold">Capçalera amb salutació</p>
+                  <p class="text-[12px] text-gray-500">Good morning, Adrià / Today</p>
                 </div>
                 <input type="checkbox" ${state.settings.useGreetingHeader ? "checked" : ""}
                   onchange="state.settings.useGreetingHeader = this.checked; saveSettings(); render();"
@@ -809,8 +899,8 @@
 
               <label class="flex items-center justify-between cursor-pointer">
                 <div>
-                  <p class="text-[15.5px] font-bold">Mostrar Resum General</p>
-                  <p class="text-[12.5px] text-gray-500">Targeta de Live Briefing superior</p>
+                  <p class="text-[15px] font-bold">Mostrar Live Briefing</p>
+                  <p class="text-[12px] text-gray-500">Targeta fosca a la barra lateral</p>
                 </div>
                 <input type="checkbox" ${state.settings.isDailySummaryEnabled ? "checked" : ""}
                   onchange="state.settings.isDailySummaryEnabled = this.checked; saveSettings(); render();"
@@ -834,8 +924,8 @@
 
               <label class="flex items-center justify-between cursor-pointer">
                 <div>
-                  <p class="text-[15.5px] font-bold">Llum ambiental dinàmica</p>
-                  <p class="text-[12.5px] text-gray-500">Canvi suau de colors a dalt a l'esquerra</p>
+                  <p class="text-[15px] font-bold">Llum ambiental dinàmica</p>
+                  <p class="text-[12px] text-gray-500">Canvi suau de colors superior</p>
                 </div>
                 <input type="checkbox" ${state.settings.ambientDynamicEnabled ? "checked" : ""}
                   onchange="state.settings.ambientDynamicEnabled = this.checked; saveSettings(); render();"
@@ -847,15 +937,15 @@
           <!-- Modes -->
           <section class="space-y-2">
             <h2 class="text-[12.5px] font-bold text-gray-500 px-1">MODES DE L'APLICACIÓ</h2>
-            <div class="liquid-glass rounded-2xl p-4 space-y-4">
+            <div class="liquid-glass rounded-3xl p-5 space-y-4">
               <label class="flex items-center justify-between cursor-pointer">
-                <span class="text-[15.5px] font-bold">Mode Projectes</span>
+                <span class="text-[15px] font-bold">Mode Projectes</span>
                 <input type="checkbox" ${state.settings.isProjectsEnabled ? "checked" : ""}
                   onchange="state.settings.isProjectsEnabled = this.checked; if(!this.checked && state.selectedTab==='projects') state.selectedTab='tasks'; saveSettings(); render();"
                   class="w-5 h-5 accent-blue-600" />
               </label>
               <label class="flex items-center justify-between cursor-pointer">
-                <span class="text-[15.5px] font-bold">Hores i Calendari</span>
+                <span class="text-[15px] font-bold">Hores i Calendari</span>
                 <input type="checkbox" ${state.settings.isCalendarEnabled ? "checked" : ""}
                   onchange="state.settings.isCalendarEnabled = this.checked; if(!this.checked && state.selectedTab==='calendar') state.selectedTab='tasks'; saveSettings(); render();"
                   class="w-5 h-5 accent-blue-600" />
@@ -882,69 +972,8 @@
       render();
     }
 
-    function renderDock() {
-      const timerContainer = document.getElementById("active-timer-container");
-      const navContainer = document.getElementById("nav-bar-container");
-
-      if (state.timer.task) {
-        const mins = String(Math.floor(state.timer.remainingSeconds / 60)).padStart(2, "0");
-        const secs = String(state.timer.remainingSeconds % 60).padStart(2, "0");
-        timerContainer.classList.remove("hidden");
-        timerContainer.innerHTML = `
-          <div class="bg-[#242429] text-white rounded-[20px] px-4 py-3 flex items-center gap-3 border border-orange-500/45 shadow-xl">
-            <i data-lucide="timer" class="w-5 h-5 text-orange-400 shrink-0"></i>
-            <div class="flex-1 min-w-0">
-              <p class="text-[13.5px] font-semibold truncate">${escapeHtml(state.timer.task.title)}</p>
-              <p class="text-[18px] font-bold font-mono text-orange-400 leading-tight">${mins}:${secs}</p>
-            </div>
-            <button onclick="togglePauseTimer()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
-              <i data-lucide="${state.timer.isRunning ? "pause" : "play"}" class="w-4 h-4 fill-current"></i>
-            </button>
-            <button onclick="stopTimer()" class="w-8 h-8 rounded-full bg-white/10 flex items-center justify-center text-white/80">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
-          </div>
-        `;
-      } else {
-        timerContainer.classList.add("hidden");
-        timerContainer.innerHTML = "";
-      }
-
-      const tabs = [
-        { id: "tasks", label: "Tasques", icon: "check-circle-2", visible: true },
-        { id: "calendar", label: "Calendari", icon: "calendar-clock", visible: state.settings.isCalendarEnabled },
-        { id: "projects", label: "Projectes", icon: "folder", visible: state.settings.isProjectsEnabled },
-        { id: "settings", label: "Ajustos", icon: "settings", visible: true }
-      ].filter(t => t.visible);
-
-      navContainer.innerHTML = `
-        <nav class="liquid-glass-pill h-14 px-1.5 rounded-full flex items-center gap-1">
-          ${tabs.map(tab => {
-            const active = state.selectedTab === tab.id;
-            return `
-              <button onclick="state.selectedTab = '${tab.id}'; render();"
-                class="h-11 rounded-full flex items-center gap-2 transition-all
-                ${active ? "bg-white text-[#14141A] px-4 shadow-sm font-bold" : "text-[#6B6B75] px-3.5 hover:text-black"}">
-                <i data-lucide="${tab.icon}" class="w-[18px] h-[18px]"></i>
-                ${active ? `<span class="text-[14.5px]">${tab.label}</span>` : ""}
-              </button>
-            `;
-          }).join("")}
-        </nav>
-
-        ${state.selectedTab === "tasks" ? `
-          <button onclick="openTaskModal(null)"
-            class="liquid-glass-pill w-14 h-14 rounded-full flex items-center justify-center text-[#14141A] hover:scale-105 active:scale-95 transition-transform">
-            <i data-lucide="plus" class="w-6 h-6 stroke-[2.5]"></i>
-          </button>
-        ` : ""}
-      `;
-
-      lucide.createIcons();
-    }
-
     // =========================================================================
-    // 9. MODALS: NOVA / EDITAR TASCA I LIVE BRIEFING
+    // 9. MODAL DE NOVA / EDITAR TASCA
     // =========================================================================
     function closeModal() {
       const root = document.getElementById("modal-root");
@@ -952,67 +981,9 @@
       root.innerHTML = "";
     }
 
-    function openBriefingModal() {
-      const dayTasks = getCurrentDayTasks();
-      const pendingTasks = dayTasks.filter(t => !t.is_completed).length;
-      const doneTasks = dayTasks.filter(t => t.is_completed).length;
-      const totalHours = (dayTasks.reduce((acc, t) => acc + (t.duration_minutes || 0), 0) / 60).toFixed(1);
-      const pendingReminders = getGeneralReminders().filter(t => !t.is_completed).length;
-      const selectedDay = state.days.find(d => d.id === state.selectedDateId) || state.days[0];
-      const { greeting } = getGreetingData();
-      const theme = SUMMARY_THEMES[state.settings.dailySummaryColorId] || SUMMARY_THEMES.indigo;
-
-      const dayNum = String(selectedDay.number).padStart(2, "0");
-      const monthYear = selectedDay.date.toLocaleDateString("en-US", { month: "short", year: "2-digit" }).replace(" ", "'");
-      const weekday = selectedDay.date.toLocaleDateString("en-US", { weekday: "long" });
-
-      const root = document.getElementById("modal-root");
-      root.classList.remove("hidden");
-      root.innerHTML = `
-        <div onclick="if(event.target===this) closeModal()" class="w-full h-full bg-black/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div class="animate-sheet w-full max-w-[460px] bg-[#141417] text-white rounded-t-3xl sm:rounded-3xl p-6 space-y-5 shadow-2xl">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full" style="background:${theme.hex}"></span>
-                <span class="text-[10.5px] font-bold tracking-widest text-white/55">LIVE BRIEFING</span>
-              </div>
-              <button onclick="closeModal()" class="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center">
-                <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
-            </div>
-
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
-                <span class="text-[44px] font-bold tracking-tight leading-none">${dayNum}</span>
-                <span class="w-2.5 h-2.5 rounded-full bg-[#F24236]"></span>
-              </div>
-              <div class="text-right">
-                <p class="text-[16px] font-semibold text-white/70">${monthYear}</p>
-                <p class="text-[15px] font-medium text-white/40">${weekday}</p>
-              </div>
-            </div>
-
-            <p class="text-[20px] font-semibold leading-snug text-white/45">
-              ${greeting}, <span class="text-white">Adrià.</span><br/>
-              You have <span class="text-white">${pendingTasks} ${pendingTasks === 1 ? "task" : "tasks"}</span>
-              ${pendingReminders > 0 ? ` and <span class="text-white">${pendingReminders} ${pendingReminders === 1 ? "reminder" : "reminders"}</span>` : ""}
-              today.
-            </p>
-
-            <div class="flex items-center gap-4 pt-1 text-[13px] font-semibold">
-              <span class="flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-blue-400"></i> ${doneTasks}/${dayTasks.length} done</span>
-              <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-3.5 h-3.5 text-purple-400"></i> ${totalHours} hours</span>
-              <span class="flex items-center gap-1.5"><i data-lucide="pin" class="w-3.5 h-3.5 text-green-400"></i> ${pendingReminders} general</span>
-            </div>
-          </div>
-        </div>
-      `;
-      lucide.createIcons();
-    }
-
     let modalDraft = {};
 
-    function openTaskModal(taskId) {
+    function openTaskModal(taskId, defaultSection = "Morning", defaultGeneral = false) {
       const existing = taskId ? state.tasks.find(t => t.id === taskId) : null;
       modalDraft = existing ? { ...existing } : {
         id: null,
@@ -1020,13 +991,14 @@
         emoji: "",
         duration_minutes: 30,
         scheduled_time: "",
-        section: "Morning",
+        section: defaultSection,
         date_string: state.selectedDateId,
         category_name: "Cap",
         category_hex: "",
-        is_general: false
+        is_general: defaultGeneral
       };
       renderTaskModal();
+      setTimeout(() => document.getElementById("task-title-input")?.focus(), 40);
     }
 
     function renderTaskModal() {
@@ -1034,30 +1006,28 @@
       root.classList.remove("hidden");
 
       root.innerHTML = `
-        <div onclick="if(event.target===this) closeModal()" class="w-full h-full bg-black/35 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div class="animate-sheet w-full max-w-[520px] max-h-[90vh] bg-[#F6F6F5] rounded-t-3xl sm:rounded-3xl flex flex-col overflow-hidden shadow-2xl">
-            <!-- Top Bar -->
-            <div class="px-5 pt-5 pb-3 flex items-center justify-between">
+        <div onclick="if(event.target===this) closeModal()" class="w-full h-full bg-black/35 backdrop-blur-xs flex items-center justify-center p-4">
+          <div class="animate-modal w-full max-w-[540px] max-h-[90vh] bg-[#F6F6F5] rounded-3xl flex flex-col overflow-hidden shadow-2xl">
+            <div class="px-6 pt-5 pb-3 flex items-center justify-between">
               <button onclick="closeModal()" class="w-10 h-10 rounded-full liquid-glass-pill flex items-center justify-center">
                 <i data-lucide="x" class="w-4 h-4"></i>
               </button>
               <h2 class="text-[19px] font-bold">${modalDraft.id ? "Editar Tasca" : (modalDraft.is_general ? "Nou Recordatori" : "Nova Tasca")}</h2>
-              <button onclick="submitTaskModal()" class="w-10 h-10 rounded-full bg-[#14141A] text-white flex items-center justify-center">
+              <button onclick="submitTaskModal()" class="w-10 h-10 rounded-full bg-[#14141A] text-white flex items-center justify-center hover:bg-black">
                 <i data-lucide="check" class="w-4 h-4"></i>
               </button>
             </div>
 
-            <!-- Body -->
-            <div class="px-5 pb-8 overflow-y-auto space-y-4">
-              <!-- Títol i Emoji -->
+            <div class="px-6 pb-7 overflow-y-auto space-y-4">
               <div class="liquid-glass rounded-2xl p-4 space-y-3">
-                <p class="text-[12px] font-bold text-gray-500">QUÈ VOLS FER?</p>
+                <p class="text-[11.5px] font-bold text-gray-500">QUÈ VOLS FER?</p>
                 <div class="flex gap-2.5">
                   <button onclick="toggleEmojiDrawer()" class="w-13 h-13 px-3.5 rounded-xl bg-white flex items-center justify-center text-2xl shrink-0">
                     ${modalDraft.emoji || `<i data-lucide="smile" class="w-5 h-5 text-gray-400"></i>`}
                   </button>
                   <input id="task-title-input" type="text" value="${escapeHtml(modalDraft.title)}"
                     oninput="modalDraft.title = this.value"
+                    onkeydown="if(event.key==='Enter') submitTaskModal()"
                     placeholder="Escriu el nom de la tasca..."
                     class="flex-1 bg-white rounded-xl px-3.5 py-3 text-[16px] font-semibold focus:outline-none" />
                 </div>
@@ -1084,9 +1054,8 @@
                 </label>
               </div>
 
-              <!-- Etiqueta -->
               <div class="liquid-glass rounded-2xl p-4 space-y-2.5">
-                <p class="text-[12px] font-bold text-gray-500">TIPUS / ETIQUETA</p>
+                <p class="text-[11.5px] font-bold text-gray-500">TIPUS / ETIQUETA</p>
                 <div class="flex gap-2 overflow-x-auto no-scrollbar">
                   <button onclick="modalDraft.category_name='Cap'; modalDraft.category_hex=''; renderTaskModal();"
                     class="px-4 py-2 rounded-full text-[13.5px] font-bold shrink-0 ${modalDraft.category_name === "Cap" ? "bg-[#1F1F24] text-white" : "bg-white text-gray-800"}">
@@ -1102,10 +1071,9 @@
                 </div>
               </div>
 
-              <!-- Dia, Franja i Hora -->
               ${!modalDraft.is_general ? `
                 <div class="liquid-glass rounded-2xl p-4 space-y-3.5">
-                  <p class="text-[12px] font-bold text-gray-500">DIA DE LA SETMANA</p>
+                  <p class="text-[11.5px] font-bold text-gray-500">DIA DE LA SETMANA</p>
                   <div class="grid grid-cols-7 gap-1.5">
                     ${state.days.map(d => `
                       <button onclick="modalDraft.date_string='${d.id}'; renderTaskModal();"
@@ -1117,7 +1085,7 @@
                     `).join("")}
                   </div>
 
-                  <p class="text-[12px] font-bold text-gray-500">FRANJA HORÀRIA</p>
+                  <p class="text-[11.5px] font-bold text-gray-500">FRANJA HORÀRIA</p>
                   <div class="grid grid-cols-3 gap-2">
                     ${SECTIONS.map(sec => `
                       <button onclick="modalDraft.section='${sec.id}'; renderTaskModal();"
@@ -1140,13 +1108,12 @@
                 </div>
               ` : ""}
 
-              <!-- Duració -->
               <div class="liquid-glass rounded-2xl p-4 space-y-2.5">
-                <p class="text-[12px] font-bold text-gray-500">DURACIÓ DEL TEMPORITZADOR</p>
+                <p class="text-[11.5px] font-bold text-gray-500">DURACIÓ DEL TEMPORITZADOR</p>
                 <div class="flex gap-2 overflow-x-auto no-scrollbar">
                   ${DURATIONS.map(m => `
                     <button onclick="modalDraft.duration_minutes=${m}; renderTaskModal();"
-                      class="px-4 py-2 rounded-full text-[14px] font-bold shrink-0
+                      class="px-4 py-2 rounded-full text-[13.5px] font-bold shrink-0
                       ${modalDraft.duration_minutes === m ? "bg-orange-500 text-white" : "bg-white text-gray-800"}">
                       ${formatDurationLabel(m)}
                     </button>
